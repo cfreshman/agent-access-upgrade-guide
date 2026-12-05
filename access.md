@@ -36,7 +36,9 @@ If deletion is offered, enforce ownership and the revoked state on the server th
 
 Cleanup must preserve revocation. Before physically removing credential records, trace device approval, polling, and interrupted issuance recovery so a retry cannot recreate an active grant. Retain a minimal, unlisted revocation record when needed. Preserve required audit and mutation-recovery history separately.
 
-## Choose one working login flow first
+## Select authentication for each connection path
+
+For hosted MCP, complete the host's supported browser authorization flow or protected credential setup without requiring a site CLI profile. Follow [remote account access](remote-mcp.md#implement-the-hosts-authentication-path); the same current-permission and editable-grant rules below apply. Device approval and PAT input remain separate options for CLI/local users. A working device flow alone does not establish a working remote connection.
 
 ### Browser-approved device login
 

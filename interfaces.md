@@ -29,13 +29,21 @@ The CLI should:
 
 An error envelope might include `code`, a safe message, a request key, `outcome` (`not_started`, `pending`, `complete`, or `unknown`), and a permitted recovery action. Those fields are your application contract, not MCP or HTTP standards. A transport exception alone usually cannot classify a write as `not_started`.
 
-## Local MCP is the normal first adapter
+## Direct hosted MCP
 
-Let a local host launch the installed CLI's MCP subcommand and reuse its private profile. Host configuration then contains the executable and nonsecret profile name. Follow the intended host's actual config format; `mcpServers` JSON is common but not universal.
+For hosted web apps, expose the shared operations through an HTTPS Streamable HTTP endpoint. The host connects to the URL directly; it does not launch the site's CLI. Deliver the same permitted account workflows as the CLI, plus existing anonymous reads where useful. Follow [hosted MCP without installation](remote-mcp.md) for endpoint layout, browser authorization, discovery documentation, and independent verification.
 
-Use a maintained SDK for the chosen language and protocol revision where practical. A local adapter can translate MCP calls into the operation API without exposing a remote MCP endpoint. It does not need an OAuth server.
+An `npx`/`uvx` command, downloaded executable, container, or local relay is a software-installation/execution path even if setup is one line. Offer those only as local alternatives, not as the claimed direct hosted connection.
+
+## Local MCP as an alternative
+
+A local host can launch the installed CLI's MCP subcommand and reuse its private profile. This path requires the local client and remains separate from hosted URL setup. Host configuration contains the executable and nonsecret profile name. Follow the intended host's actual config format; `mcpServers` JSON is common but not universal.
+
+Use a maintained SDK for the chosen language and protocol revision where practical. A local adapter can translate MCP calls into the operation API and reuse its credential without an OAuth flow. That does not satisfy the independent hosted-connection requirement.
 
 Keep stdout exclusively for protocol messages, including startup, update, error, and shutdown paths. Logs go to stderr. Bound input and upstream work, propagate cancellation appropriately, and close transports, listeners, and child processes. See [the stdio binding](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio).
+
+## Shared MCP behavior
 
 Tool annotations describe behavior; they do not enforce authorization. Do not label every wrapper read-only or idempotent regardless of what it invokes. For a generic execute tool, use conservative annotations and accurate operation descriptions. A retry key required in tool arguments can support identical-call recovery; a hidden new key generated on every call cannot. Follow the selected revision's tool error and structured-result rules, including `isError` for application failures. See [MCP tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools).
 
@@ -43,7 +51,7 @@ Text, image content, resources, and resource links serve different purposes. A U
 
 ## Choose and test MCP compatibility explicitly
 
-As checked on October 9, 2026, the current published revision is **2026-07-28**. That is a reference point, not a claim that every host or installed SDK supports it. Record host version, transport, SDK version, supported protocol revisions, authentication method, and exercised features in the worksheet. Pin documentation to those revisions.
+As checked on December 5, 2026, the current published revision is **2026-07-28**. That is a reference point, not a claim that every host or installed SDK supports it. Record host version, transport, SDK version, supported protocol revisions, authentication method, and exercised features in the worksheet. Pin documentation to those revisions.
 
 | Revision family | Relevant lifecycle |
 | --- | --- |
@@ -56,15 +64,11 @@ For modern HTTP, preserve and validate the required metadata headers against the
 
 Protocol cancellation and connection loss do not undo an application commit. Preserve request keys across transport retries, reconnects, and any multi-round-trip interaction. Recovery and application completion remain governed by [the effect lifecycle](reliability.md).
 
-## Optional remote OAuth integration
+## Authentication for remote MCP
 
-Build this only when an intended remote host needs its standard “Connect” flow. A remote host that supports safely provisioned bearer credentials may use that supported path instead. A custom device page or PAT endpoint does not establish standard connector compatibility.
+Deliver the intended host's supported authorization flow as part of account access. Anonymous public reads need no account grant; protected account operations commonly need browser OAuth. A host with a verified protected bearer-input mechanism can use that alternative. Neither a custom device page nor a CLI profile establishes remote host compatibility. See [the hosted authentication procedure](remote-mcp.md#implement-the-hosts-authentication-path).
 
-For the standard flow, use an established implementation and the selected [MCP authorization specification](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization). Verify protected-resource and authorization-server discovery, a mutually supported client registration method, authorization-code/PKCE behavior, issuer and redirect validation, and resource/audience-bound access tokens. The 2026 specification prefers client metadata documents where supported; dynamic registration is not universally required. Test actual renewal and revocation behavior rather than assuming refresh tokens will be issued.
-
-Public native clients cannot keep an embedded client secret confidential. Use the system browser and an appropriate callback flow when implementing native authorization-code login, following [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html) and [OAuth security best practice, RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html). Keep provider keys, app access tokens, browser credentials, and operator credentials separate. Do not pass unrelated upstream tokens through as app authorization.
-
-This option can use the app's existing identity infrastructure. It does not inherently require a new provider or service. Keep its added compatibility work separate from the basic local client release.
+For native authorization-code clients, follow the system-browser/public-client guidance in [RFC 8252](https://www.rfc-editor.org/rfc/rfc8252.html) and [OAuth security best practice](https://www.rfc-editor.org/rfc/rfc9700.html). Public clients cannot keep an embedded client secret confidential. Preserve separate provider, app, browser, and operator identities. The existing app can host this support without adding a separate service or model.
 
 ## Handle real files and exports
 

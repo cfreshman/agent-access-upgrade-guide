@@ -23,6 +23,8 @@ Stable IDs must distinguish replacement records. A revision that restarts at 1 a
 
 Generate a high-entropy request key for each new mutation. Persist it with the operation version and exact normalized request before sending, so a client crash does not lose the only recovery handle. Keep that journal private and bounded; it may contain sensitive content. The CLI should expose a nonsecret status/recovery command. MCP and hosted callers need the same continuity.
 
+Remote MCP must provide receipt/status recovery as tools or resources, without relying on a local CLI journal. Keep the logical key in retained call arguments or use an application-held action reference established before execution. Reconnecting a host or refreshing a token must not generate a new logical action after an uncertain response. A server-generated key returned only after the effect cannot recover a response that was lost; do not treat the JSON-RPC request ID as that key.
+
 Reuse the key only for the identical logical action. A JSON-RPC request ID, HTTP connection ID, or newly generated key on each retry is not this mechanism. For a genuinely idempotent domain action, document which effects repeat: storing the same title twice might still send two notifications.
 
 Use a unique storage constraint for the selected receipt scope, commonly tenant plus connection plus key, or tenant plus account plus key. State whether another connection can recover that action. Do not deduplicate across unrelated users.

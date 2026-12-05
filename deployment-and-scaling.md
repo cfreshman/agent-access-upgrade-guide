@@ -53,7 +53,7 @@ For multiple regions, decide where writes, grants, and receipts are authoritativ
 
 ## Respect the runtime's execution model
 
-Request deadlines, process shutdown, idle suspension, memory, body limits, and streaming support vary by platform and configuration. Do not hardcode limits copied from another app. Verify the target's current documentation and settings. Local stdio MCP can avoid a remote MCP endpoint, but its upstream application requests still face those limits.
+Request deadlines, process shutdown, idle suspension, memory, body limits, and streaming support vary by platform and configuration. Do not hardcode limits copied from another app. Verify the target's current documentation and settings. For direct hosted MCP, route the HTTPS endpoint, authorization/token routes, applicable `/.well-known/` metadata, and `llms.txt` through the actual proxy/CDN. Verify they are reachable from the intended host and return their actual protocol/content types. Local stdio remains a separate option; it does not prove this deployed connection works.
 
 If work cannot reliably finish within a request, use the app's existing durable job/workflow facilities and return an authorized status handle. Do not assume an unawaited task keeps running after the response or that a temporary filesystem preserves receipts. As concrete platform examples, [AWS Lambda guidance](https://docs.aws.amazon.com/lambda/latest/dg/best-practices.html) discusses execution reuse and duplicate-event handling, while [Cloud Run's runtime contract](https://docs.cloud.google.com/run/docs/container-contract) defines request and instance lifecycle constraints. Read the equivalent source for the actual target.
 

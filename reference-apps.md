@@ -1,6 +1,6 @@
 # Reference apps and transferable patterns
 
-These are architecture examples, not prerequisites or deployment certifications. The public source case was checked on **October 9, 2026**. Only verified public committed source is linked. The two shorter domain examples are explicitly illustrative; the guide does not depend on access to their implementation.
+These are architecture examples, not prerequisites or deployment certifications. The public source case was checked on **October 9, 2026**. Only verified public committed source is linked as implementation evidence. The shorter domain examples are illustrative; III's published setup was read on **December 5, 2026**. The guide does not depend on private source access.
 
 ## New Drugs: a public operation layer across a broad application
 
@@ -39,6 +39,12 @@ For an established team application, wrapping proven handlers can avoid a large 
 This is also an **illustrative adaptation**, not a public source or deployment claim for an agent-access release. Its useful distinction is that broad workflow coverage can coexist with intentional exclusions: account controls, privileged reruns, or actions that a product deliberately does not offer need not become general agent capabilities.
 
 A standalone database can support recoverable approval through an immutable decision and unique issuance ID; a new transaction service is not automatically necessary. When adapting legacy handlers, inspect their failure boundaries, query limits, and post-write effects. Do not assume an error means no effect, or that slicing a completed result bounds the query's work.
+
+## Indie Internet Index: a published hosted connection
+
+III's [published agent instructions](https://iii.social/llms.txt) lead with Streamable HTTP URLs for anonymous public browsing and browser-authorized account access. CLI installation is a separate optional section. The account connection is described as supporting the account's permitted submissions, edits, votes, ratings, and moderation actions.
+
+This is evidence of a published setup contract, not independent verification of its complete implementation or host compatibility. Its useful lesson is to document a usable hosted account path alongside public reads. The two-URL layout is one option; choose a single or split endpoint based on the actual host behavior. Apply this guide's own permission, editable-grant, recovery, and host-verification requirements rather than assuming a reference meets every one.
 
 ## Using references responsibly
 

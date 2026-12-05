@@ -27,17 +27,19 @@ Include deliberate exclusions in the inventory: account recovery, password chang
 
 **Stage evidence:** every agreed workflow has a proposed operation or a documented exclusion, with its current implementation located.
 
-## 2. Choose the smallest useful connection path
+## 2. Provide hosted access and choose the connection paths
 
-The usual first release consists of the existing backend, a CLI, local stdio MCP, and one usable credential flow. Use browser-approved device login when an interactive CLI connection benefits from it. A named PAT is a valid simpler alternative or fallback. Reuse a suitable existing client authentication flow rather than introducing another one.
+For a hosted web app, the usual release provides the existing backend's shared operations through a CLI and direct hosted MCP. Users of hosted MCP add an HTTPS URL and authorize account access in their host/browser, without installing the site's CLI, runtime, or local bridge. Keep local stdio MCP for users who want it. Follow [hosted MCP without installation](remote-mcp.md) and name the intended hosts early.
+
+Choose authentication per path. Anonymous MCP may expose only already-public operations. For account parity, implement the supported browser authorization flow, normally MCP OAuth, or a verified protected credential mechanism in the intended host. Device login and PATs remain useful for CLI users. Reuse existing account management and keep deliberate signup/password/operator exclusions; public reads alone do not replace authorized account operations.
 
 Complete [the access design](access.md). Decide names, scopes, resource restrictions, expiry, revocation, cleanup of revoked connection entries, credential storage, and issuance recovery. Hide/remove revoked entries entirely, or offer owner-only deletion if they remain visible. Keep recovery from reactivating revoked grants. Record API, browser approval, and public app origins. Permit separate origins only through explicit configuration and validation.
 
-Add remote MCP only when an intended client needs it. Add its optional standard authorization integration only if that client's connection requirements call for it. Do not make an OAuth service, hosted model, vector database, or new chat interface a prerequisite for direct operations.
+Serve the MCP adapter and any required authorization support within the existing deployment where practical. Hosted MCP needs no hosted model, vector database, new chat interface, or separate identity provider. For an owner-local/static app without a trusted hosted runtime, record the actual constraint and supported local path. If install-free access is requested, do not silently substitute local MCP for it.
 
 ## 3. Establish shared execution with one complete workflow
 
-Build login, identity, discovery, a real read, and an authorized ordinary write early. Connect from an installed client and verify the changed record in the browser. This checks the architecture before you expand coverage.
+Build login, identity, discovery, a real read, and an authorized ordinary write early. For the hosted path, connect directly from the intended MCP host without a site CLI/profile and verify the changed record in the browser. Exercise the installed CLI separately. This checks the architecture before you expand coverage.
 
 Keep business logic and permission checks in the server's responsible domain layer. Browser handlers and new adapters should use the same services. They may retain different response envelopes. Two useful retrofit approaches are:
 
@@ -46,7 +48,7 @@ Keep business logic and permission checks in the server's responsible domain lay
 
 Do not give the CLI database access or implement a parallel CRUD backend for agents. Avoid sending fake internal HTTP requests through the public server just to reuse a handler. Keep new adapters responsible for transport parsing, trusted authentication context, execution, and response encoding.
 
-**Stage evidence:** a real read/write workflow works through the packaged client and original UI, with the same permissions and domain effects.
+**Stage evidence:** a real read/write workflow works through direct hosted MCP, the packaged CLI, and the original UI, with the same permissions and domain effects, or a concrete deployment/host limitation is recorded as unfinished scope.
 
 ## 4. Define contracts and finish workflow coverage
 
@@ -78,9 +80,9 @@ Continue through the inventory, including the awkward workflows: uploads, member
 
 Reuse the existing account/settings location, components, spacing, language, and mobile behavior. A connection screen needs a name, access, expiry/status, and revoke action. An approval screen needs the actual signed-in account, the code/request being approved, editable name/access/expiry controls, and approve/deny actions. Always offer read and read/write plus expiry choices including No expiry, regardless of the agent's requested values. Those values prefill the form; they do not cap the owner's choice. Preserve edits while the request is pending and implement the same rule in issuance and the client, as described in [editable approval choices](access.md#keep-the-approval-choices-editable).
 
-Keep implementation details out of ordinary product UI. Put concise installation and connection instructions behind the app's existing help/copy pattern. Generate them from actual package locations, supported syntax, configured origins, and policy. Keep tokens out of copied prompts.
+Keep implementation details out of ordinary product UI. Put concise connection instructions behind the app's existing help/copy pattern and in `llms.txt`. Lead with hosted URL, transport, public/account behavior, browser authorization, identity verification, and revocation. Label CLI installation/local MCP as alternatives. Generate guidance from actual routes, origins, contracts, and policy; use [the template](examples/llms.template.txt) only after replacing its examples. Keep tokens out of copied prompts.
 
-Verify the copied setup flow with the installed artifact. Connecting should verify identity and access; it should not create content, send messages, or publish something as a hidden setup test. See [the nonsecret setup prompt](examples.md#nonsecret-connection-prompt).
+Verify the hosted setup flow without installed site software, and verify CLI instructions with the installed artifact separately. Connecting should verify identity and access; it should not create content, send messages, or publish something as a hidden setup test. See [the hosted connection prompt](examples.md#connect-through-hosted-mcp-without-installation) and [the optional CLI prompt](examples.md#nonsecret-connection-prompt).
 
 ## 6. Integrate hosted chat only if it belongs in the scope
 
@@ -96,9 +98,9 @@ Bound duration, tool calls, concurrency, bytes, and paid services. Account for i
 
 ## 7. Package, verify, and release within the authorized scope
 
-Build a client-only artifact and install it outside the checkout. Follow [the client and transport requirements](interfaces.md), then run [the acceptance checks](verification.md). Keep a record of the exact artifact, client/host versions, server revision, environment, and limitations.
+Verify the direct hosted connection from a clean host configuration without a site CLI or local bridge. Build the separate client-only CLI artifact and install it outside the checkout. Follow [the client and transport requirements](interfaces.md), then run [the acceptance checks](verification.md). Keep a record of the exact artifact, client/host versions, server revision, environment, and limitations.
 
-Discover the existing release mechanism: scripts, a pipeline, a managed platform, an API, or a documented manual process. Use [deployment and scaling](deployment-and-scaling.md) to map the upgrade onto that setup. Check additive database initialization, uniqueness constraints, runtime dependencies, package distribution and any MCP routing, request/file limits, authentication changes, and release order. Plan for old browser tabs and old clients during rollout. Code rollback does not necessarily reverse a schema change safely.
+Discover the existing release mechanism: scripts, a pipeline, a managed platform, an API, or a documented manual process. Use [deployment and scaling](deployment-and-scaling.md) to map the upgrade onto that setup. Check additive database initialization, uniqueness constraints, runtime dependencies, package distribution, public MCP/authorization/discovery routing, request/file limits, authentication changes, and release order. Check `/.well-known/` and `llms.txt` through the external router, not just the app handler. Plan for old browser tabs and old clients during rollout. Code rollback does not necessarily reverse a schema change safely.
 
 Keep runtime data, uploads, production configuration, signing keys, and valid sessions outside source replacement. Avoid seed/reset/import scripts during routine deployment. Do not start stopped processes or deploy to a different stage without the user's authorization. If release is already authorized, complete the necessary checks and proceed within that scope; do not invent another approval ceremony.
 

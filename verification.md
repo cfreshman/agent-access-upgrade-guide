@@ -44,11 +44,11 @@ Test approval evidence at the claimed trust level. For a host-attested flag, ver
 
 For a device flow, exercise pending, slowdown, timeouts, denial, and expiry. Verify that only the short code/link are announced. Check wrong-origin approval, code guessing limits, and unexpected approval URLs. Two accounts racing to decide a request must not create two grants.
 
-Verify the owner's editable choices through the actual form, server, and installed client:
+Verify the owner's editable choices through the actual form, server, installed CLI, and hosted account connection:
 
 | Requested → owner-approved | Expected result |
 | --- | --- |
-| Read for 1 day → read/write with no expiry | All choices available; final grant accepted and displayed by the CLI |
+| Read for 1 day → read/write with no expiry | All choices available; final grant honored through CLI and remote MCP; any proven host reauthorization requirement documented |
 | Read/write for 30 days → read for 7 days | Narrower/shorter final grant honored |
 | Read for 1 day → read for 90 days | Longer finite lifetime honored without clamping |
 | No expiry → a finite lifetime | Owner's deadline persisted and enforced |
@@ -61,7 +61,7 @@ Interrupt after the decision, after credential creation, after delivery, and bef
 
 For a PAT, verify protected creation, one-time reveal, metadata-only listing, safe local input, expiry, and revocation. For all flows, a failed identity check must preserve the old working profile. Exercise concurrent profile updates and reject unsafe credential paths. Verify each supported platform's permissions rather than extrapolating POSIX behavior to Windows.
 
-If remote OAuth was selected, separately test the intended host's real discovery, connection, wrong-audience/issuer rejection, redirect checks, and renewal behavior. A local relay test does not cover that path.
+For the remote account path, test the intended host's real discovery, connection, wrong-audience/issuer rejection, redirect checks, and renewal or reauthentication behavior. Test refresh revocation too when refresh exists. Distinguish grant expiry from access-token expiry, including no-expiry grants. A local relay or hand-supplied bearer test does not cover native OAuth setup.
 
 ## Gate 4: concurrent and interrupted mutations
 
@@ -83,7 +83,22 @@ If remote OAuth was selected, separately test the intended host's real discovery
 
 Inspect effect counts and stored records, not just status codes. Simulated provider behavior verifies local recovery logic; it cannot prove an actual provider's deduplication guarantee. Do not trigger paid or public effects merely to test the pattern unless that verification is authorized.
 
-## Gate 5: installed CLI, actual MCP host, and files
+## Gate 5: direct hosted MCP, installed CLI, and files
+
+First verify hosted MCP in a clean host connection with no site CLI, saved CLI profile, site runtime, container, or local relay. Use the published URL and native authentication flow.
+
+| Hosted-path check | Passing evidence |
+| --- | --- |
+| Public connection, if supported | Already-public tools/read work without a grant; no private data or unintended mutation |
+| Account connection | Browser authorization returns to the actual host; identity and actual grant are correct |
+| Operation parity | All agreed account operations are represented; each difference from CLI domain coverage has a concrete reason |
+| Account write and denied write | Same stored effect, current permissions, and browser updates as the existing implementation |
+| Anonymous-to-account transition, or separate URLs | Documented flow actually starts login and exposes the right catalog; cached anonymous tools do not masquerade as full account access |
+| Lost response, reconnect, or token renewal | Same logical action recovers via remote receipt/status tools without a local journal or second effect |
+| Revocation | Existing host loses access within the stated bound, including renewable credentials |
+| Deployed discovery and docs | MCP/auth/token/metadata URLs work through routing; `llms.txt` gives a complete no-install path and contains no secret |
+
+Record host product/version, tested protocol, authentication method, and account/workspace restrictions. An SDK harness is useful protocol evidence, but cannot establish a particular host's native connection experience. A public tool-list response alone does not prove account parity.
 
 Install the produced archive into an isolated user-owned location. Run outside the checkout with independent private config and without access to source imports. Inspect its file list for unwanted server code, configuration, logs, and data.
 
@@ -91,13 +106,13 @@ Check help/version, identity, full paginated discovery, schemas, representative 
 
 Use the intended MCP host and selected protocol revision. Test discovery, a read, an authorized write, a denied write, application errors, and lifecycle cleanup. For 2025 revisions, test initialization and negotiated behavior. For 2026-07-28, test per-request metadata and applicable header/body checks. If supporting both, exercise both paths and unsupported-version behavior.
 
-MCP stdout must remain clean on startup, update checks, failures, and shutdown. Verify timeouts and interrupted calls do not leave orphan transports or processes. Test private resource access, real image/file content, and invalid Origins where applicable. A short cleanup check does not prove long-running memory stability.
+For local stdio, MCP stdout must remain clean on startup, update checks, failures, and shutdown. For both local and hosted adapters, verify timeouts and interrupted calls do not leave orphan transports or processes. Test private resource access, real image/file content, and invalid Origins where applicable. A short cleanup check does not prove long-running memory stability.
 
 Exercise upload staging, attachment failure, repeated upload completion, deletion of one shared reference, and unauthorized downloads where relevant. Test remote-import destination and size controls with isolated fixtures. An export check should compare actual content, not merely the existence of a file.
 
 ## Gate 6: the complete path and release
 
-For each principal client path, connect from the packaged artifact, verify identity, discover capabilities, perform an ordinary authorized workflow, inspect the result in the browser, recover one repeated mutation, and revoke the test connection. Include the hardest applicable file, membership, or consequential workflow.
+Complete each principal path independently: the remote host connects by URL without site software; the CLI uses the packaged artifact outside the checkout. Verify identity, discover capabilities, perform an ordinary authorized workflow, inspect the result in the browser, recover one repeated mutation, and revoke the test connection. Include the hardest applicable file, membership, or consequential workflow. A CLI-only or anonymous-only success cannot complete the remote account gate.
 
 Check connection settings and approval UI at relevant desktop/mobile sizes against existing controls. Test wrong-account, expired, denied, broader/narrower access, and shorter/longer/no-expiry states. Source inspection does not establish that the copied setup instructions or visible flow work.
 

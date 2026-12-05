@@ -46,10 +46,12 @@ Choose from the existing app and authorized scope. Record a tradeoff only when i
 | Shared operation/services location and legacy-route strategy | |
 | Schema dialect, validator, output projection, text/clear semantics | |
 | Contract revision and state-precondition enforcement on all adapters | |
-| First login path: existing flow, device approval, or PAT | |
+| Hosted URL and account authorization; separate CLI device/PAT flow | |
+| One primary endpoint or explained public/account split; no local install/bridge | |
+| Hosted operation parity, browser-only exclusions, and actual host limitations | |
 | Named grant, scope/resource restrictions, expiry, and management | |
 | Revoked entries hidden/removed entirely or owner-deletable; cleanup cannot reactivate grants | |
-| Editable approval: broader/narrower access, shorter/longer/no expiry, actual grant accepted by CLI | |
+| Editable approval: broader/narrower access, shorter/longer/no expiry, actual grant honored through CLI and hosted MCP | |
 | Issuance/delivery recovery and protected secret storage | |
 | Local profiles, concurrent writes, platform protection | |
 | Revocation cache bound and in-flight/dispatch guarantee | |
@@ -61,27 +63,29 @@ Choose from the existing app and authorized scope. Record a tradeoff only when i
 | CLI runtime/package/allowlist and update/uninstall ownership | |
 | Existing/requested hosted chat, history, cancellation, cost controls | |
 | Existing settings components and generated setup guidance | |
+| Hosted connection first in app help and llms.txt; actual URLs/auth/recovery instructions | |
 | Shared state across workers, aggregate admission limits, and long-work handling | |
 
 ## Client compatibility
 
-Local MCP is the normal starting point. Add rows only for clients you intend to support. Remote OAuth is optional and should have a named client requirement.
+For a hosted web app, verify direct hosted MCP and CLI independently. Keep local stdio as an alternative. Select the actual remote host's account authorization mechanism and record its requirements; public-only support is not account parity. Record a concrete local-only hosting constraint if applicable rather than silently treating the remote path as complete.
 
 | Host/client and version | Local/remote transport | SDK and protocol revision(s) | Credential/login path | Features exercised | Evidence or gap |
 | --- | --- | --- | --- | --- | --- |
 | CLI | Operation API | | | | |
-| Local MCP host | stdio | | Saved CLI profile | | |
-| Optional remote host | | | | | |
+| Hosted MCP account connection | Streamable HTTP | | Browser OAuth or supported protected credential input | | |
+| Hosted public connection, if supported | Streamable HTTP | | Anonymous under existing policy | | |
+| Optional local MCP host | stdio | | Saved CLI profile | | |
 
 ## Execution stages
 
 | Stage | Concrete deliverable | Done when | Evidence / remaining work |
 | --- | --- | --- | --- |
 | Inventory | Agreed workflows traced | Included operations/exclusions reconcile with the UI/routes | |
-| First complete path | Login, identity, read, ordinary write | Installed client and browser show equivalent behavior | |
+| First complete path | Login, identity, read, ordinary write | Direct hosted MCP and installed CLI each show equivalent browser behavior | |
 | Coverage | Remaining agreed workflows | Hardest file/membership/consequential workflow is included | |
 | Recovery and access | Current permissions, guarded writes, receipts | Races, lost responses, and revoked access behave as promised | |
-| Client release | Installable CLI and intended MCP host | Works outside checkout; no secret/config leakage | |
+| Client release | Direct hosted connection plus installable CLI | Hosted account flow needs no site install; CLI works outside checkout; no secret/config leakage | |
 | Capacity/runtime fit | Representative bounded workload | Measured limits, worker recovery, and hosting constraints recorded | |
 | Optional hosted work | Shared bounded execution | History, request recovery, cancellation, costs verified | |
 | Authorized deployment | Routed artifacts and preserved state | Deployed checks pass, or explicitly remain outside scope | |

@@ -1,0 +1,43 @@
+# Example App
+
+> Replace this template's example URLs, operation names, permissions, and limits with the app's actual supported behavior before publishing it as /llms.txt.
+
+## Connect through hosted MCP
+
+- Server URL: https://app.example/mcp
+- Transport: Streamable HTTP
+- Authentication: OAuth browser authorization for an existing account.
+- Installation: No site CLI, local server, runtime, container, or bridge required.
+
+In a compatible MCP host, add this URL as a remote/Streamable HTTP server.
+Start its authentication flow, sign in to the app in the browser, choose the
+connection name, permissions, and expiry, and approve. Requested values are
+editable; the owner may choose read/write and no expiry. Discover tools and
+call the documented identity operation to verify the actual account and grant.
+Setup itself does not authorize creating, sending, voting, publishing, or deleting.
+
+The hosted connection exposes the same permitted app operations as the CLI.
+Read current contracts and targets before writes. Retain a stable request key
+per logical mutation and use the advertised receipt/status operation after an
+uncertain result. Current account/resource permissions still apply.
+
+Document exact operation coverage and file-transfer behavior here. State the
+actual signup, verification, password, and other human-only boundaries. Link
+the real supported-host instructions and list any host-specific limitations.
+
+- Account and connection management: https://app.example/settings/connections
+- Connection instructions, supported hosts, and limits: https://app.example/docs/agent-access
+- Operation documentation: https://app.example/docs/operations
+
+## Public access, if supported
+
+Replace this section with the real anonymous policy. If the same URL supports
+anonymous browsing and account login, explain how to authenticate and refresh
+tools in the supported host. If a separate public URL is needed, list and label
+it. Do not invent a public endpoint or expose private operations to avoid login.
+
+## Optional CLI and local MCP
+
+For terminal scripting or local stdio, use the app's separately documented CLI.
+Its installation and device-login instructions are optional for hosted MCP.
+Replace this paragraph with a link to the actual CLI instructions if provided.

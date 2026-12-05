@@ -30,7 +30,37 @@ The request expects `r17`; the result reports `r18`. An identical retry returns 
 
 For publication, add the real audience/destination and the exact draft or bounded delegation being authorized. For deletion, bind the stable record generation and relevant related state. A generic `confirmed: true` field would be a host assertion, not independent human proof. See [authorization evidence](access.md#authorize-the-action-without-repeated-ceremonies) and [executor ordering](reliability.md#executor-ordering).
 
-## Public CLI syntax example
+## Connect through hosted MCP without installation
+
+For a fictional app, the setup information can be this small:
+
+```text
+Server URL: https://app.example/mcp
+Transport: Streamable HTTP
+Account access: browser OAuth approval
+Local installation: none
+```
+
+These are descriptive fields, not a universal host configuration file. Replace them with the real endpoint and authentication mechanism. Use the host's native remote-MCP setup, complete browser authorization, discover tools, and verify identity. If public browsing uses another URL, label it separately. Keep deliberate browser-only signup and account-management rules explicit.
+
+A copyable setup prompt for the actual app can say:
+
+```text
+Connect to [app's hosted MCP URL] through this host's native remote-MCP support.
+Use the app's documented transport and browser authorization flow. Do not
+install its CLI, runtime, container, or a local bridge to make this connection.
+If this host cannot configure the connection from chat, give me the URL and
+the actual native setup steps. Do not substitute a local installer.
+For account access, let me sign in and choose the connection name, access,
+and expiry, including read/write and no expiry. Do not choose broader access
+on my behalf. Discover tools and verify the returned account and actual grant.
+Keep credentials out of chat and URLs. Setup does not authorize app changes.
+State any real host limitations, including missing account or file support.
+```
+
+Publish an app-specific version in [the `llms.txt` template](examples/llms.template.txt) and existing setup help. The template is documentation; it cannot register a server or grant access by itself. See [the full hosted procedure](remote-mcp.md).
+
+## Optional CLI syntax example from public source
 
 The following read-only command syntax is present in the pinned [New Drugs CLI source](https://github.com/cfreshman/newdrugs/blob/e7720bb805285fdd6942f7ce072ddd9f0ab0d7b4/cli/index.ts). Use it only if that client is already installed and the `default` profile is intentionally connected to the account you want to inspect. These commands are not installation instructions, and current help/contracts remain authoritative.
 
@@ -41,7 +71,7 @@ newdrugs --profile default describe posts.list
 newdrugs --profile default read posts.list '{"scope":"own","limit":10}'
 ```
 
-No account was connected and no live commands were executed to prepare this guide. The public source supports the syntax; it does not prove which package or server is currently deployed. Private account results should remain out of shared logs.
+No account was connected and no live CLI commands were executed to prepare this guide. The public source supports the syntax; it does not prove which package or server is currently deployed. Private account results should remain out of shared logs.
 
 For hosts that accept an `mcpServers` object, this configuration reuses that client's private profile:
 
@@ -75,7 +105,7 @@ The original pending request still has its short approval deadline. Once the dec
 
 ## Nonsecret connection prompt
 
-Generate your app's version from its real package instructions, command syntax, origins, and identity operation. Replace every bracketed field before displaying it to users.
+This prompt is for the optional CLI/local-MCP path. Generate it from the app's real package instructions, command syntax, origins, and identity operation. Replace every bracketed field before displaying it. Hosted MCP uses the installation-free prompt above instead.
 
 ```text
 Connect my agent to [site] as [intended account].
